@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CVPro - Generador de CV Profesional | Perú y Latinoamérica</title>
+  <meta name="description" content="Crea tu CV profesional gratis en minutos. Plantillas ATS-friendly adaptadas a empresas peruanas y latinas. Descarga en PDF. Freemium accesible.">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/html2pdf@0.10.1/dist/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #4B0082; /* Morado profesional */
+      --secondary-color: #ff1493; /* Rosa vibrante */
+      --text-dark: #333;
+      --text-light: #666;
+      --bg-light: #f8f9fa;
+    }
+    body { font-family: 'Roboto', sans-serif; color: var(--text-dark); }
+    .hero { background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); color: white; padding: 100px 0; }
+    .stepper { counter-reset: step; }
+    .stepper .step { counter-increment: step; position: relative; }
+    .stepper .step::before { content: counter(step); position: absolute; left: -30px; top: 0; background: var(--primary-color); color: white; width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .cv-preview { background: white; border: 1px solid #ddd; box-shadow: 0 4px 20px rgba(0,0,0,0.1); height: 80vh; overflow-y: auto; }
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+    .skill-bar { background: var(--bg-light); height: 8px; border-radius: 4px; overflow: hidden; }
+    .skill-progress { height: 100%; background: linear-gradient(90deg, var(--primary-color), var(--secondary-color)); transition: width 0.5s; }
+    .premium-badge { background: var(--secondary-color); color: white; padding: 4px 8px; border-radius: 20px; font-size: 0.8em; }
+    .watermark { position: absolute; bottom: 20px; right: 20px; opacity: 0.3; font-size: 12px; color: #ccc; }
+    @media (max-width: 768px) { .hero { padding: 60px 0; } .cv-preview { height: 60vh; } }
+  </style>
+</head>
+<body>
+
+<!-- Hero Section -->
+<section class="hero text-center">
+  <div class="container">
+    <h1 class="display-4 fw-bold mb-4"><i class="fas fa-file-alt me-3"></i>CVPro</h1>
+    <p class="lead mb-5">Generador de CV profesional paso a paso. Optimizado para ATS, empresas peruanas y latinas. ¡Gratis para crear, premium para descargar!</p>
+    <button class="btn btn-light btn-lg px-5" onclick="startCV()"><i class="fas fa-rocket me-2"></i>¡Crear mi CV ahora!</button>
+    <div class="mt-5">
+      <i class="fas fa-check-circle text-success me-2"></i>En español | <i class="fas fa-globe-americas me-2"></i>Adaptado a Perú/Latam | <span class="premium-badge">ATS Friendly</span>
+    </div>
+  </div>
+</section>
+
+<!-- Features -->
+<section class="py-5 bg-light">
+  <div class="container">
+    <div class="row text-center">
+      <div class="col-md-3 mb-4">
+        <i class="fas fa-magic fa-3x text-primary mb-3"></i>
+        <h5>Formulario Inteligente</h5>
+        <p>Sugerencias automáticas y ejemplos para principiantes.</p>
+      </div>
+      <div class="col-md-3 mb-4">
+        <i class="fas fa-palette fa-3x text-primary mb-3"></i>
+        <h5>4 Plantillas Pro</h5>
+        <p>Moderno, Clásico, Creativo y ATS (básicas gratis).</p>
+      </div>
+      <div class="col-md-3 mb-4">
+        <i class="fas fa-download fa-3x text-primary mb-3"></i>
+        <h5>Descarga Fácil</h5>
+        <p>PDF gratis (con marca) o premium sin límites.</p>
+      </div>
+      <div class="col-md-3 mb-4">
+        <i class="fas fa-save fa-3x text-primary mb-3"></i>
+        <h5>Guarda y Edita</h5>
+        <p>Cuenta gratis para historial de versiones.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Main App: Form + Preview -->
+<section class="py-5" id="app" style="display:none;">
+  <div class="container">
+    <div class="row">
+      <!-- Stepper & Form -->
+      <div class="col-lg-4">
+        <div class="card sticky-top" style="top:20px;">
+          <div class="card-header bg-primary text-white">
+            <h5><i class="fas fa-edit me-2"></i>Paso <span id="currentStep">1</span>/7 - Mis Datos</h5>
+          </div>
+          <div class="card-body">
+            <!-- Stepper -->
+            <div class="stepper mb-4">
+              <div class="step mb-3"><strong>1. Datos Personales</strong></div>
+              <div class="step mb-3">2. Perfil</div>
+              <div class="step mb-3">3. Educación</div>
+              <div class="step mb-3">4. Experiencia</div>
+              <div class="step mb-3">5. Habilidades</div>
+              <div class="step mb-3">6. Idiomas</div>
+              <div class="step">7. Referencias</div>
+            </div>
+            <!-- Form Sections -->
+            <form id="cvForm">
+              <!-- 1. Datos Personales -->
+              <div id="section1" class="form-section active">
+                <div class="mb-3">
+                  <label class="form-label">Nombre Completo</label>
+                  <input type="text" class="form-control" id="nombre" placeholder="Ej: Juan Pérez López">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Cargo Deseado</label>
+                  <input type="text" class="form-control" id="cargo" placeholder="Ej: Desarrollador Web Junior">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Teléfono</label>
+                  <input type="tel" class="form-control" id="telefono" placeholder="Ej: +51 999 123 456">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-control" id="email" placeholder="tu@email.com">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">DNI</label>
+                  <input type="text" class="form-control" id="dni" placeholder="Ej: 12345678">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">LinkedIn / URL</label>
+                  <input type="url" class="form-control" id="linkedin" placeholder="https://linkedin.com/in/tu-perfil">
+                </div>
+              </div>
+              <!-- 2. Perfil Profesional -->
+              <div id="section2" class="form-section">
+                <div class="alert alert-info">
+                  <small><strong>Ejemplo:</strong> "Estudiante de Ingeniería de Sistemas en la UNI con conocimientos en Java y Spring Boot. Busco mi primer empleo en desarrollo backend. Apasionado por la tecnología y el emprendimiento peruano."</small>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Perfil Profesional (resumen)</label>
+                  <textarea class="form-control" id="perfil" rows="4" placeholder="Escribe un resumen de 3-5 líneas..."></textarea>
+                </div>
+              </div>
+              <!-- 3. Educación -->
+              <div id="section3" class="form-section">
+                <div class="mb-3">
+                  <label class="form-label">Institución</label>
+                  <input type="text" class="form-control" id="eduInst" placeholder="Ej: Universidad Nacional de Ingeniería (UNI)">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Carrera</label>
+                  <input type="text" class="form-control" id="eduCarrera" placeholder="Ej: Ingeniería de Sistemas">
+                </div>
+                <div class="row">
+                  <div class="col-6">
+                    <label class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="eduInicio">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="eduFin">
+                  </div>
+                </div>
+                <div class="mb-3 mt-3">
+                  <label class="form-label">Promedio / Logros</label>
+                  <input type="text" class="form-control" id="eduLogros" placeholder="Ej: Promedio 16.5">
+                </div>
+              </div>
+              <!-- 4. Experiencia (simple, 1 principal) -->
+              <div id="section4" class="form-section">
+                <div class="alert alert-warning">
+                  <small><strong>Tip:</strong> Usa verbos de acción: Lideré, Desarrollé, Gestioné.</small>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Empresa / Práctica</label>
+                  <input type="text" class="form-control" id="expEmpresa" placeholder="Ej: Freelance o Práctica en Startup.pe">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Cargo</label>
+                  <input type="text" class="form-control" id="expCargo" placeholder="Ej: Desarrollador Junior">
+                </div>
+                <div class="row">
+                  <div class="col-6">
+                    <label class="form-label">Fecha Inicio</label>
+                    <input type="date" class="form-control" id="expInicio">
+                  </div>
+                  <div class="col-6">
+                    <label class="form-label">Fecha Fin</label>
+                    <input type="date" class="form-control" id="expFin">
+                  </div>
+                </div>
+                <div class="mb-3 mt-3">
+                  <label class="form-label">Logros</label>
+                  <textarea class="form-control" id="expLogros" rows="3" placeholder="Ej: Desarrollé 5 apps con Java..."></textarea>
+                </div>
+              </div>
+              <!-- 5. Habilidades -->
+              <div id="section5" class="form-section">
+                <div class="mb-3">
+                  <label class="form-label">Habilidad 1 (ej: Java)</label>
+                  <input type="text" class="form-control" id="hab1"> <input type="range" class="form-range mt-2" id="hab1nivel" min="0" max="100" value="80">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Habilidad 2 (ej: Spring Boot)</label>
+                  <input type="text" class="form-control" id="hab2"> <input type="range" class="form-range mt-2" id="hab2nivel" min="0" max="100" value="70">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Habilidad 3 (ej: MySQL)</label>
+                  <input type="text" class="form-control" id="hab3"> <input type="range" class="form-range mt-2" id="hab3nivel" min="0" max="100" value="90">
+                </div>
+              </div>
+              <!-- 6. Idiomas -->
+              <div id="section6" class="form-section">
+                <div class="mb-3">
+                  <label class="form-label">Idioma 1 (ej: Español)</label>
+                  <input type="text" class="form-control" id="idi1"> 
+                  <select class="form-select mt-2" id="idi1nivel">
+                    <option>Básico</option><option>Intermedio</option><option>Avanzado</option><option>Nativo</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Idioma 2 (ej: Inglés)</label>
+                  <input type="text" class="form-control" id="idi2"> 
+                  <select class="form-select mt-2" id="idi2nivel">
+                    <option>Básico</option><option>Intermedio</option><option>Avanzado</option><option>Nativo</option>
+                  </select>
+                </div>
+              </div>
+              <!-- 7. Referencias -->
+              <div id="section7" class="form-section">
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="referencias">
+                  <label class="form-check-label">Incluir Referencias (opcional)</label>
+                </div>
+                <div id="refs" style="display:none;">
+                  <div class="mb-3">
+                    <input type="text" class="form-control" id="ref1" placeholder="Ej: Nombre, Cargo, Teléfono">
+                  </div>
+                  <div class="mb-3">
+                    <input type="text" class="form-control" id="ref2" placeholder="Segunda referencia">
+                  </div>
+                </div>
+              </div>
+            </form>
+            <div class="d-grid gap-2">
+              <button type="button" class="btn btn-primary" onclick="prevStep()"><i class="fas fa-arrow-left me-2"></i>Anterior</button>
+              <button type="button" class="btn btn-success" onclick="nextStep()">Siguiente <i class="fas fa-arrow-right ms-2"></i></button>
+            </div>
+            <!-- Plantillas -->
+            <hr class="my-4">
+            <h6><i class="fas fa-palette me-2"></i>Elige Plantilla</h6>
+            <div class="btn-group-vertical w-100" role="group">
+              <input type="radio" class="btn-check" name="plantilla" id="ats" value="ats" checked>
+              <label class="btn btn-outline-success" for="ats"><i class="fas fa-robot me-2"></i>ATS (Gratis)</label>
+              <input type="radio" class="btn-check" name="plantilla" id="clasico" value="clasico">
+              <label class="btn btn-outline-secondary" for="clasico">Clásico</label>
+              <input type="radio" class="btn-check" name="plantilla" id="moderno" value="moderno">
+              <label class="btn btn-outline-primary" for="moderno"><span class="premium-badge me-2">Premium</span>Moderno</label>
+              <input type="radio" class="btn-check" name="plantilla" id="creativo" value="creativo">
+              <label class="btn btn-outline-warning" for="creativo"><span class="premium-badge me-2">Premium</span>Creativo</label>
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- Preview -->
+      <div class="col-lg-8">
+        <div class="cv-preview p-4" id="preview">
+          <!-- Contenido dinámico del preview -->
+        </div>
+        <div class="text-center mt-4">
+          <button class="btn btn-outline-primary me-2" onclick="updatePreview()"><i class="fas fa-sync-alt me-2"></i>Actualizar Vista</button>
+          <button class="btn btn-success me-2" onclick="downloadFree()"><i class="fas fa-file-pdf me-2"></i>Descargar PDF Gratis (con marca)</button>
+          <a href="https://www.mercadopago.com.pe/subscriptions/checkout?preapproval_plan_id=6f7bb75e04ba4959a68ab4cab7a492ea" 
+             target="_blank" 
+             class="btn btn-warning btn-lg premium shadow">
+            <i class="fas fa-crown me-2"></i>Activar Premium S/15 mensual
+          </a>
+        </div>
+        <div class="alert alert-success mt-3">
+          <i class="fas fa-info-circle me-2"></i>
+          <strong>¡Premium mensual S/15!</strong> 
+          Quita la marca de agua, descarga PDF y Word ilimitados, plantillas exclusivas. 
+          Pago recurrente (puedes cancelar cuando quieras). Aceptamos Yape, Plin, tarjetas y más vía Mercado Pago.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Monetización & Pricing -->
+<section class="py-5 bg-dark text-white">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8 text-center">
+        <h2>¡Lanza tu Carrera!</h2>
+        <p class="lead">Acceso premium ilimitado por solo S/15 al mes. Pagos seguros con Mercado Pago.</p>
+        <div class="row mt-4">
+          <div class="col-md-4">
+            <div class="card bg-transparent border-0 text-center">
+              <div class="card-body">
+                <h4>Gratis</h4>
+                <ul class="list-unstyled">
+                  <li><i class="fas fa-check text-success"></i> Crear CV</li>
+                  <li><i class="fas fa-check text-success"></i> Plantillas básicas</li>
+                  <li><i class="fas fa-times text-danger"></i> Descarga sin marca</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-4">
+            <div class="card bg-primary text-white border-0 text-center">
+              <div class="card-body">
+                <h4>Premium</h4>
+                <ul class="list-unstyled">
+                  <li><i class="fas fa-check"></i> Todo lo gratis +</li>
+                  <li><i class="fas fa-check"></i> Plantillas premium</li>
+                  <li><i class="fas fa-check"></i> PDF/Word sin marca ilimitado</li>
+                </ul>
+                <a href="https://www.mercadopago.com.pe/subscriptions/checkout?preapproval_plan_id=6f7bb75e04ba4959a68ab4cab7a492ea" 
+                   target="_blank" 
+                   class="btn btn-light btn-lg mt-3">
+                  Activar por S/15 al mes
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="bg-light py-4 mt-5">
+  <div class="container text-center">
+    <p>&copy; 2025 CVPro Perú. Adaptado para empresas latinas como BCP, Interbank, startups limeñas. <a href="#">Privacidad</a> | <a href="#">Términos</a></p>
+    <p>Optimizado ATS: Fuentes Arial/Roboto, sin tablas complejas, keywords estándar (Java, Spring Boot, MySQL).</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  let currentSection = 1;
+  const totalSections = 7;
+
+  function startCV() {
+    document.getElementById('app').style.display = 'block';
+    document.querySelector('.hero').style.display = 'none';
+    updatePreview();
+  }
+
+  function nextStep() {
+    if (currentSection < totalSections) {
+      document.getElementById(`section${currentSection}`).classList.remove('active');
+      currentSection++;
+      document.getElementById(`section${currentSection}`).classList.add('active');
+      document.getElementById('currentStep').textContent = currentSection;
+      updatePreview();
+    }
+  }
+
+  function prevStep() {
+    if (currentSection > 1) {
+      document.getElementById(`section${currentSection}`).classList.remove('active');
+      currentSection--;
+      document.getElementById(`section${currentSection}`).classList.add('active');
+      document.getElementById('currentStep').textContent = currentSection;
+      updatePreview();
+    }
+  }
+
+  function updatePreview() {
+    const plantilla = document.querySelector('input[name="plantilla"]:checked').value;
+    let classTemplate = 'border-start border-5 border-primary p-3'; // ATS por default
+    if (plantilla === 'moderno') classTemplate = 'shadow-lg rounded bg-gradient p-3 text-white';
+    else if (plantilla === 'creativo') classTemplate = 'border-dashed border-warning p-3 rounded-3';
+    else if (plantilla === 'clasico') classTemplate = 'p-3';
+
+    const nombre = document.getElementById('nombre').value || 'Tu Nombre';
+    const cargo = document.getElementById('cargo').value || 'Tu Cargo Ideal';
+    const perfil = document.getElementById('perfil').value || 'Escribe tu perfil profesional...';
+    const edu = `${document.getElementById('eduInst')?.value || 'Institución'} - ${document.getElementById('eduCarrera')?.value || 'Carrera'}`;
+    const exp = `${document.getElementById('expEmpresa')?.value || 'Empresa'} - ${document.getElementById('expCargo')?.value || 'Cargo'}`;
+
+    document.getElementById('preview').innerHTML = `
+      <div class="${classTemplate}">
+        <div style="position:relative;">
+          <h1 class="fw-bold mb-1">${nombre}</h1>
+          <h5 class="text-primary mb-3">${cargo}</h5>
+          <p class="mb-4">${perfil.substring(0,200)}...</p>
+          
+          <h6><i class="fas fa-graduation-cap me-2"></i>Educación</h6>
+          <p class="mb-3">${edu}</p>
+          
+          <h6><i class="fas fa-briefcase me-2"></i>Experiencia</h6>
+          <p>${exp}</p>
+          
+          <h6><i class="fas fa-chart-line me-2"></i>Habilidades</h6>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between mb-1">
+              <span>${document.getElementById('hab1')?.value || 'Habilidad'}</span>
+              <small>${document.getElementById('hab1nivel')?.value || 0}%</small>
+            </div>
+            <div class="skill-bar"><div class="skill-progress" style="width:${document.getElementById('hab1nivel')?.value || 0}%"></div></div>
+          </div>
+          
+          <div class="watermark">Creado con CVPro.pe - Premium para quitar marca</div>
+        </div>
+      </div>
+    `;
+  }
+
+  function downloadFree() {
+    const element = document.getElementById('preview');
+    const opt = {
+      margin: 1,
+      filename: 'CV-Gratis.pdf',
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2 },
+      jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+    };
+    html2pdf().set(opt).from(element).save();
+  }
+
+  // Event listeners
+  document.querySelectorAll('input[name="plantilla"]').forEach(r => r.addEventListener('change', updatePreview));
+  document.querySelectorAll('#cvForm input, #cvForm textarea, #cvForm select').forEach(el => el.addEventListener('input', updatePreview));
+
+  // Referencias checkbox
+  document.getElementById('referencias').addEventListener('change', function() {
+    document.getElementById('refs').style.display = this.checked ? 'block' : 'none';
+  });
+
+  // Auto-update skills
+  ['hab1', 'hab2', 'hab3'].forEach((id) => {
+    document.getElementById(id + 'nivel')?.addEventListener('input', updatePreview);
+  });
+
+  // Scroll suave
+  document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+    anchor.addEventListener('click', function (e) {
+      e.preventDefault();
+      document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
